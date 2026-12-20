@@ -1,0 +1,29 @@
+{
+  "模型": [
+    {
+      "id": "deepseek",
+      "名称": "DeepSeek",
+      "内置": true,
+      "启用": true,
+      "凭据名": "DEEPSEEK_API_KEY",
+      "币种": "CNY",
+      "接口地址": "https://api.deepseek.com/user/balance",
+      "请求头": "{\"Authorization\":\"Bearer {key}\"}",
+      "余额路径": "balance_infos.0.total_balance",
+      "余额减数路径": "",
+      "余额乘数": "1",
+      "探活地址": "",
+      "预警开启": false,
+      "预警阈值": "5",
+      "预算开启": false,
+      "预算金额": "10",
+      "额度总量": "",
+      "额度已用": "",
+      "额度重置": "不重置",
+      "单价缓存": "",
+      "单价输入": "",
+      "单价输出": "",
+      "汇率": "7.2"
+    }
+  ]
+}

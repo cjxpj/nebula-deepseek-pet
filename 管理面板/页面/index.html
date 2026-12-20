@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="./style.css">
+<div class="pet-app">
+  <div class="pet-tabs" id="tabs">
+    <button class="pet-tab active" data-tab="overview" type="button">概览</button>
+    <button class="pet-tab" data-tab="models" type="button">模型与接口</button>
+    <button class="pet-tab" data-tab="bubbles" type="button">泡泡编辑</button>
+    <button class="pet-tab" data-tab="remind" type="button">提醒</button>
+    <button class="pet-tab" data-tab="appearance" type="button">外观与音效</button>
+    <button class="pet-tab" data-tab="usage" type="button">用量记录</button>
+  </div>
+  <div class="pet-body" id="body">
+    <div class="pet-loading">正在加载 DeepSeek 桌宠状态…</div>
+  </div>
+</div>
+<div id="pet-modal" class="pet-modal" hidden></div>
+<div id="pet-toast" class="pet-toast"></div>
+<script src="./app.js"></script>

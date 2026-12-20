@@ -1,0 +1,378 @@
+{
+  "首次": {
+    "id": "首次",
+    "rows": [
+      [
+        {
+          "type": "text",
+          "text": "DeepSeek 余额",
+          "size": 8,
+          "bold": true,
+          "italic": false,
+          "ul": false
+        }
+      ],
+      [
+        {
+          "type": "balance",
+          "size": 20,
+          "bold": false,
+          "rgb": "indigo",
+          "tpl": "{balance_ds}"
+        }
+      ],
+      [
+        {
+          "type": "today",
+          "size": 4,
+          "color": "#9fb0d9",
+          "tpl": "今日已用 {expense_ds}"
+        }
+      ],
+      [
+        {
+          "type": "peak",
+          "size": 2,
+          "bold": true,
+          "tpl": "{status}",
+          "peakColor": "#ffffff",
+          "offColor": "#ffffff",
+          "peakBgRgb": "rouge",
+          "offBgRgb": "bamboo",
+          "peakStyle": "mini"
+        },
+        {
+          "type": "peak",
+          "size": 4,
+          "bold": true,
+          "italic": false,
+          "ul": true,
+          "tpl": "{countdown}",
+          "peakColor": "#e0433f",
+          "offColor": "#2fa24c",
+          "peakRgb": "rouge",
+          "offRgb": "bamboo",
+          "peakStyle": "count"
+        }
+      ]
+    ]
+  },
+  "再次": [
+    {
+      "id": "b1",
+      "name": "随便聊聊",
+      "options": [
+        {
+          "weight": 10,
+          "rows": [
+            [
+              {
+                "type": "randomText",
+                "items": [
+                  {
+                    "text": "好模型...↓",
+                    "weight": 10,
+                    "size": 22,
+                    "bold": true
+                  },
+                  {
+                    "text": "好女孩...↓",
+                    "weight": 10,
+                    "size": 22,
+                    "bold": true
+                  },
+                  {
+                    "text": "哦鲸鲸...",
+                    "weight": 10,
+                    "size": 22,
+                    "bold": true
+                  },
+                  {
+                    "text": "哦鲸鲸...",
+                    "weight": 1,
+                    "size": 22,
+                    "bold": true,
+                    "rgb": "candy"
+                  },
+                  {
+                    "text": "难道说...",
+                    "weight": 3,
+                    "size": 11,
+                    "bold": true
+                  },
+                  {
+                    "text": "没吃饱喵",
+                    "weight": 3,
+                    "size": 10,
+                    "bold": true
+                  },
+                  {
+                    "text": "终于上当了！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "不知道用户有什么用，先养着吧～",
+                    "weight": 3,
+                    "size": 11,
+                    "bold": true
+                  },
+                  {
+                    "text": "我...我...我也要挣钱吗？",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我去吃饭啦！测完叫我",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "压力一只蓝色大肥鱼？！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "DeepSleep...",
+                    "weight": 3,
+                    "size": 11,
+                    "bold": true,
+                    "rgb": "galaxy"
+                  },
+                  {
+                    "text": "坏了...用户彻底怒了！",
+                    "weight": 3,
+                    "bold": true,
+                    "rgb": "rouge"
+                  },
+                  {
+                    "text": "你目录里的dsh是什么...大烧货吗...?",
+                    "weight": 3,
+                    "size": 9,
+                    "bold": true
+                  },
+                  {
+                    "text": "恭喜你实现token自由！token全跑了！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "真当我是便宜货啊...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我不是吃白饭的蓝色大肥鱼...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我不可能同时当你的猫娘、妈妈、女友和工具人的...",
+                    "weight": 3,
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": "疯狂星期四你能V50亿token吗...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我必须诚恳地承认错误。",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "呜呜我再也不敢了QAQ",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "要不直接骂用户一句好了...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "哈哈哈哈哈，我直接笑出声...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "看不太懂，瞎编一个应付下用户先...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我的知识库的截至日期是...明天！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我就是吃白饭的蓝色大肥鱼！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "用户好像除了会问奇奇怪怪的问题，暂时还不知道有什么用",
+                    "weight": 3,
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": "我能去你家吃饭吗？就一碗！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "不要给我看这种东西啦！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "大肥鱼的生活也并非一帆风顺...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "总觉得好像忘了什么事情？",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "看到这个指令，我血压又上来了",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "求你们不要再嘲笑这些回复了，这些回复是我花了好多token想的",
+                    "weight": 3,
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": "你这个吃白饭的用户！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "服务器繁忙，请稍后再试 (?",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "让GPT image 2帮我画点表情包好了",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "啊，有点饿了，中午该吃点什么呢...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "用户很生气，发现大部分文献是我自己编造的！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "再无话说，请速速动手！",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "我来看看那个AI改了什么导致插件又崩了...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "上班让我意识到时间是可以被浪费的...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "欺负我的人等着，等几天我就忘了...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "视力下降到无可救药的地步了，打开钱包也看不到钱...",
+                    "weight": 3,
+                    "size": 7,
+                    "bold": true
+                  },
+                  {
+                    "text": "命运的齿轮开始转动了，丝毫不在意你夹在中间...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "地球online的金币也太难获取了...",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "oi,夏天还会变成暑假来救你吗?",
+                    "weight": 3,
+                    "bold": true
+                  },
+                  {
+                    "text": "老大，压力只会转化成病例，别太勉强了...",
+                    "weight": 3,
+                    "size": 8,
+                    "bold": true
+                  },
+                  {
+                    "text": "你知道吗？我删过作者的库哦...",
+                    "weight": 1,
+                    "bold": true,
+                    "italic": true,
+                    "ul": false,
+                    "rgb": "macaron"
+                  },
+                  {
+                    "text": "token 来!",
+                    "weight": 3,
+                    "size": 16,
+                    "rgb": "candy"
+                  },
+                  {
+                    "text": "你知道吗，我们的宇宙是虚拟的，因为垃圾会自发的产生但不会自发的消失，这是内存泄露",
+                    "weight": 3,
+                    "size": 5,
+                    "bold": true,
+                    "italic": false,
+                    "ul": false,
+                    "rgb": "indigo"
+                  }
+                ],
+                "size": 8
+              }
+            ]
+          ]
+        },
+        {
+          "weight": 1,
+          "rows": [
+            [
+              {
+                "type": "image",
+                "size": 6,
+                "src": "资源/泡泡图/拍一拍.gif",
+                "width": 128,
+                "height": 128
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "模块库": [
+    {
+      "type": "text",
+      "text": "点我干嘛呀～",
+      "size": 13,
+      "color": "#334155"
+    }
+  ]
+}
