@@ -6,16 +6,14 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
   const state = {
-    tab: 'overview',
+    tab: 'config',
     status: null,
-    templates: null,
     bubble: null,
     assets: null,
     audio: null,
     usage: null,
     usageSearch: '',
-    bubblePage: -1,
-    modal: null
+    bubblePage: -1
   }
 
   let toastTimer = 0
@@ -48,10 +46,6 @@
     const v = state.status.配置[key]
     return v === undefined || v === '' ? def : v
   }
-  function modelList() {
-    if (!state.status || !state.status.模型) return []
-    return state.status.模型.模型 || []
-  }
   function accountList() {
     const snap = state.status && state.status.快照
     const acc = (snap && snap.账户) || {}
@@ -64,162 +58,31 @@
     } catch (e) { /* toast 已提示 */ }
   }
 
-  // ===== 概览 =====
-  function renderOverview() {
+  // ===== 配置 =====
+  function renderConfig() {
     const st = state.status
     if (!st) return '<div class="pet-empty">暂无状态</div>'
-    const snap = st.快照 || {}
-    const accounts = accountList()
-    const peak = snap.峰谷 || {}
-    const cards = accounts.map((a) => {
-      const bal = a.余额微 >= 0 ? '¥' + esc(a.余额文 || toYuan(a.余额微)) : '—'
-      const refresh = a.最近刷新 ? new Date(a.最近刷新 * 1000).toLocaleString() : '尚未刷新'
-      const err = a.最近错误 ? `<div class="pet-hint" style="color:var(--nb-danger)">最近错误：${esc(a.最近错误)}</div>` : ''
-      return `<div class="pet-card">
-        <h3>${esc(a.名称 || a.id)} ${a.待核对 === true ? badge('待核对余额调整', 'warn') : ''}</h3>
-        <div class="pet-big">${bal}</div>
-        <div class="row"><span class="k">今日已用</span><span>¥${toYuan(a.今日已用微)}</span></div>
-        <div class="row"><span class="k">近 7 天</span><span>¥${toYuan(a.近7微)}</span></div>
-        <div class="row"><span class="k">最近刷新</span><span>${esc(refresh)}</span></div>
+    const creds = st.凭据存在 || {}
+    const hasKey = creds.DEEPSEEK_API_KEY === true
+    const acc = accountList()[0]
+    const bal = acc ? (acc.余额微 >= 0 ? '¥' + esc(acc.余额文 || toYuan(acc.余额微)) : '—') : '—'
+    const refresh = acc && acc.最近刷新 ? new Date(acc.最近刷新 * 1000).toLocaleString() : '尚未刷新'
+    const err = acc && acc.最近错误 ? `<div class="pet-hint" style="color:var(--nb-danger)">最近错误：${esc(acc.最近错误)}</div>` : ''
+    return `<div class="pet-config-wrap">
+      <div class="pet-config-card">
+        <h3>模型密钥 ${hasKey ? badge('已配置', 'ok') : badge('未配置', 'err')}</h3>
+        <div class="pet-field">
+          <span class="lbl">DeepSeek API Key（DEEPSEEK_API_KEY）</span>
+          <div class="pet-config-row">
+            <input class="pet-input" id="dsKey" type="password" autocomplete="off" placeholder="${hasKey ? '已配置，留空表示不修改' : '请输入 sk-...'}">
+            <button class="pet-btn primary" data-act="save-ds-key">保存密钥</button>
+          </div>
+        </div>
+        <div class="pet-hint">密钥保存在 <code>private/DeepSeek记账/凭据.json</code>，用于查询 DeepSeek 账户余额与今日已用。</div>
+        <div class="pet-hint">当前余额：${bal} · 最近刷新：${esc(refresh)}</div>
         ${err}
-      </div>`
-    }).join('')
-    const perTurnTotal = (snap.每轮 || []).reduce((s, r) => s + (Number(r.金额微) || 0), 0)
-    const perTurnToday = (snap.每轮 || []).filter((r) => String(r.时间 || '').slice(0, 10) === String(snap.今天 || '')).reduce((s, r) => s + (Number(r.金额微) || 0), 0)
-    const options = accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.名称 || a.id)}</option>`).join('') || '<option value="deepseek">DeepSeek</option>'
-    const peakText = peak.状态 ? `${peak.状态}（${peak.名称 || ''}）· ${peak.倒计时文 || '—'}后切换` : '—'
-    return `
-      <div class="pet-toolbar">
-        <span>桌宠状态：${st.运行中 ? badge('运行中', 'ok') : badge('已停止')} ${st.刷新中 ? badge('刷新中', 'info') : ''}</span>
-        <span class="spacer"></span>
-        <button class="pet-btn primary" data-act="start">启动桌宠</button>
-        <button class="pet-btn" data-act="stop">停止桌宠</button>
-        <button class="pet-btn" data-act="refresh">立即刷新余额</button>
-        <button class="pet-btn" data-act="open-usage">打开用量窗口</button>
-      </div>
-      <div class="pet-cards">
-        <div class="pet-card"><h3>峰谷时段</h3><div class="pet-big" style="font-size:16px">${esc(peak.状态 || '空闲')} · ${esc(peak.名称 || '谷价')}</div><div class="pet-hint">${esc(peakText)}</div><div class="pet-hint">工作日 9:00–12:00、14:00–18:00 为高峰；周末全天谷价（北京时间）。</div></div>
-        <div class="pet-card"><h3>本机模型估算（每轮上报）</h3><div class="row"><span class="k">今日</span><span>¥${toYuan(perTurnToday)}</span></div><div class="row"><span class="k">累计（${(snap.每轮 || []).length} 条）</span><span>¥${toYuan(perTurnTotal)}</span></div><div class="pet-hint">其它词库可调用 <code>$DeepSeek记账.报告消耗 金额 模型$</code> 上报每轮消耗。</div></div>
-      </div>
-      <div class="pet-section">
-        <h3>账户</h3>
-        ${accounts.length ? `<div class="pet-cards">${cards}</div>` : '<div class="pet-empty">还没有账户数据：请先在「模型与接口」填写 DeepSeek API Key 并刷新。</div>'}
-      </div>
-      <div class="pet-section">
-        <h3>余额校正</h3>
-        <div class="pet-hint">检测到充值 / 赠金时余额会上升并标记「待核对余额调整」；在这里填写当天实际累计消耗，校正后今日已用会直接设为该金额并清除待核对标记。</div>
-        <div class="pet-grid3">
-          <div class="pet-field"><span class="lbl">账户</span><select class="pet-select" id="correctAccount">${options}</select></div>
-          <div class="pet-field"><span class="lbl">今日实际累计金额（元）</span><input class="pet-input" id="correctAmount" type="number" step="0.0001" placeholder="例如 1.23"></div>
-          <div class="pet-field"><span class="lbl">&nbsp;</span><button class="pet-btn" data-act="correct">执行校正</button></div>
-        </div>
-      </div>`
-  }
-
-  // ===== 模型与接口 =====
-  const emptyModel = () => ({ id: '', 名称: '', 内置: false, 启用: true, 凭据名: '', 币种: 'CNY', 接口地址: '', 请求头: '{"Authorization":"Bearer {key}"}', 余额路径: '', 余额减数路径: '', 余额乘数: '1', 探活地址: '', 预警开启: false, 预警阈值: '5', 预算开启: false, 预算金额: '10', 额度总量: '', 额度已用: '', 额度重置: '不重置', 单价缓存: '', 单价输入: '', 单价输出: '', 汇率: '7.2' })
-
-  function renderModels() {
-    const models = modelList()
-    const creds = (state.status && state.status.凭据存在) || {}
-    const list = models.map((m) => {
-      const hasKey = creds[m.凭据名] === true || String(m.凭据名 || '') === ''
-      const keyText = String(m.凭据名 || '') === '' ? '无需密钥' : (creds[m.凭据名] ? '密钥已配置' : '密钥未配置')
-      const hasBal = m.接口地址 && m.余额路径
-      const extra = `余额接口：${hasBal ? esc(m.接口地址) + ' → ' + esc(m.余额路径) : '无（仅探活 / 估算）'}`
-      return `<div class="pet-item" data-model="${esc(m.id)}">
-        <div class="main">
-          <div class="name">${esc(m.名称 || m.id)} ${m.内置 ? badge('内置', 'info') : ''} ${m.启用 === false ? badge('已停用') : badge('启用', 'ok')} ${badge(keyText, hasKey ? 'ok' : 'err')}</div>
-          <div class="sub">凭据名：${esc(m.凭据名 || '—')} · 币种：${esc(m.币种 || 'CNY')} · ${esc(extra)}</div>
-        </div>
-        <div class="ops">
-          <button class="pet-btn sm" data-act="model-test" data-id="${esc(m.id)}">测试</button>
-          <button class="pet-btn sm" data-act="model-edit" data-id="${esc(m.id)}">编辑</button>
-          ${m.内置 ? '' : `<button class="pet-btn sm danger" data-act="model-delete" data-id="${esc(m.id)}">删除</button>`}
-        </div>
-      </div>`
-    }).join('')
-    return `
-      <div class="pet-section">
-        <h3>DeepSeek 内置密钥</h3>
-        <div class="pet-grid2">
-          <div class="pet-field"><span class="lbl">DEEPSEEK_API_KEY</span><input class="pet-input" id="dsKey" type="password" autocomplete="off" placeholder="sk-...（留空表示不修改）"></div>
-          <div class="pet-field"><span class="lbl">&nbsp;</span><button class="pet-btn primary" data-act="save-ds-key">保存密钥并刷新</button></div>
-        </div>
-        <div class="pet-hint">密钥保存在 <code>private/DeepSeek记账/凭据.json</code>，模型配置里只保存凭据名。</div>
-      </div>
-      <div class="pet-toolbar"><span>共 ${models.length} 个模型</span><span class="spacer"></span><button class="pet-btn primary" data-act="model-add">新增模型</button></div>
-      <div class="pet-list">${list || '<div class="pet-empty">还没有模型，点击「新增模型」从厂商模板开始。</div>'}</div>`
-  }
-
-  async function openModelModal(model) {
-    if (!state.templates) {
-      try {
-        const r = await call('pet_templates', {})
-        state.templates = r.templates || []
-      } catch (e) { state.templates = [] }
-    }
-    const m = Object.assign(emptyModel(), model || {})
-    const tplOpts = '<option value="">— 选择厂商模板 —</option>' + (state.templates || []).map((t) => `<option value="${esc(t.id)}">${esc(t.名称)}</option>`).join('')
-    const modal = $('pet-modal')
-    modal.innerHTML = `<div class="pet-dialog" role="dialog" aria-modal="true">
-      <div class="pet-dialog-head"><span>${m.id ? '编辑模型' : '新增模型'}</span><button class="pet-btn sm" data-act="modal-close">×</button></div>
-      <div class="pet-dialog-body">
-        <div class="pet-field"><span class="lbl">厂商模板（选择后自动填入接口与字段，可再修改）</span><select class="pet-select" id="mTpl">${tplOpts}</select><span class="pet-hint" id="mTplNote"></span></div>
-        <div class="pet-grid2">
-          <div class="pet-field"><span class="lbl">名称</span><input class="pet-input" id="mName" value="${esc(m.名称)}" placeholder="例如 DeepSeek / OpenRouter"></div>
-          <div class="pet-field"><span class="lbl">凭据名（凭据表键名，可留空）</span><input class="pet-input" id="mCred" value="${esc(m.凭据名)}" placeholder="例如 DEEPSEEK_API_KEY"></div>
-        </div>
-        <div class="pet-field"><span class="lbl">API 密钥（留空不修改）</span><input class="pet-input" id="mKey" type="password" autocomplete="off" placeholder="sk-..."></div>
-        <div class="pet-grid3">
-          <div class="pet-field"><span class="lbl">币种</span><input class="pet-input" id="mCur" value="${esc(m.币种)}"></div>
-          <div class="pet-field"><span class="lbl">余额乘数</span><input class="pet-input" id="mScale" value="${esc(m.余额乘数)}" placeholder="1"></div>
-          <div class="pet-field"><span class="lbl">启用</span><label class="pet-check"><input type="checkbox" id="mEnabled" ${m.启用 !== false ? 'checked' : ''}> 启用该模型</label></div>
-        </div>
-        <div class="pet-field"><span class="lbl">余额接口地址</span><input class="pet-input" id="mUrl" value="${esc(m.接口地址)}" placeholder="https://api.deepseek.com/user/balance"></div>
-        <div class="pet-field"><span class="lbl">请求头 JSON（{key} 会替换为密钥）</span><input class="pet-input" id="mHeaders" value="${esc(m.请求头)}"></div>
-        <div class="pet-grid2">
-          <div class="pet-field"><span class="lbl">余额字段路径</span><input class="pet-input" id="mPath" value="${esc(m.余额路径)}" placeholder="balance_infos[0].total_balance"></div>
-          <div class="pet-field"><span class="lbl">余额减数路径（可选，先做减法）</span><input class="pet-input" id="mSub" value="${esc(m.余额减数路径)}"></div>
-        </div>
-        <div class="pet-field"><span class="lbl">探活地址（无余额接口时验证 key）</span><input class="pet-input" id="mProbe" value="${esc(m.探活地址)}"></div>
-        <div class="pet-grid2">
-          <div class="pet-field"><span class="lbl">余额预警阈值</span><div class="pet-mod"><div class="mod-row"><label class="pet-check"><input type="checkbox" id="mAlert" ${m.预警开启 ? 'checked' : ''}> 开启</label><input class="pet-input mini" id="mAlertVal" value="${esc(m.预警阈值)}"></div></div></div>
-          <div class="pet-field"><span class="lbl">今日预算金额</span><div class="pet-mod"><div class="mod-row"><label class="pet-check"><input type="checkbox" id="mBudget" ${m.预算开启 ? 'checked' : ''}> 开启</label><input class="pet-input mini" id="mBudgetVal" value="${esc(m.预算金额)}"></div></div></div>
-        </div>
-        <div class="pet-grid3">
-          <div class="pet-field"><span class="lbl">额度总量（可选）</span><input class="pet-input" id="mQuotaTotal" value="${esc(m.额度总量)}"></div>
-          <div class="pet-field"><span class="lbl">额度已用（可选）</span><input class="pet-input" id="mQuotaUsed" value="${esc(m.额度已用)}"></div>
-          <div class="pet-field"><span class="lbl">额度重置</span><select class="pet-select" id="mQuotaReset"><option ${m.额度重置 === '不重置' ? 'selected' : ''}>不重置</option><option ${m.额度重置 === '每日' ? 'selected' : ''}>每日</option><option ${m.额度重置 === '每月' ? 'selected' : ''}>每月</option></select></div>
-        </div>
-        <div class="pet-hint">部分厂商不提供余额接口（模板会标注「无余额接口」），这类模型只做探活、余额显示「—」，可在面板做余额校正。</div>
-      </div>
-      <div class="pet-dialog-foot">
-        <button class="pet-btn" data-act="modal-close">取消</button>
-        <button class="pet-btn primary" data-act="model-save" data-id="${esc(m.id)}">保存</button>
       </div>
     </div>`
-    modal.hidden = false
-    state.modal = { type: 'model', id: m.id }
-    $('mTpl').addEventListener('change', (ev) => {
-      const t = (state.templates || []).find((x) => x.id === ev.target.value)
-      if (!t) return
-      if (!$('mName').value) $('mName').value = t.名称.replace(/（.*?）/g, '')
-      $('mCur').value = t.币种 || 'CNY'
-      $('mUrl').value = t.接口地址 || ''
-      $('mHeaders').value = t.请求头 || '{}'
-      $('mPath').value = t.余额路径 || ''
-      $('mSub').value = t.余额减数路径 || ''
-      $('mScale').value = t.余额乘数 || '1'
-      $('mProbe').value = t.探活地址 || ''
-      $('mTplNote').textContent = t.备注 || ''
-    })
-  }
-
-  function closeModal() {
-    $('pet-modal').hidden = true
-    $('pet-modal').innerHTML = ''
-    state.modal = null
   }
 
   // ===== 泡泡编辑 =====
@@ -389,7 +252,7 @@
           <div class="pet-field"><span class="lbl">自动关闭秒数</span><input class="pet-input" id="rAlertSec" type="number" value="${esc(cfgVal('预警自动关闭秒', 15))}"></div>
         </div>
         <div class="pet-field"><span class="lbl">自定义预警内容（可用 {balance}）</span><textarea class="pet-textarea" id="rAlertText" placeholder="留空使用默认：余额不足啦！当前 ¥{balance}，低于预警线…">${esc(cfgVal('预警自定义', ''))}</textarea></div>
-        <div class="pet-hint">其他厂商模型的预警开关与阈值在「模型与接口 → 编辑模型」里单独设置。</div>
+        <div class="pet-hint">余额预警与今日预算作用于 DeepSeek 账户。</div>
       </div>
       <div class="pet-section">
         <h3>今日预算</h3>
@@ -561,8 +424,7 @@
   function render() {
     qa('.pet-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab))
     const box = $('body')
-    if (state.tab === 'overview') box.innerHTML = renderOverview()
-    else if (state.tab === 'models') box.innerHTML = renderModels()
+    if (state.tab === 'config') box.innerHTML = renderConfig()
     else if (state.tab === 'bubbles') box.innerHTML = renderBubbles()
     else if (state.tab === 'remind') box.innerHTML = renderRemind()
     else if (state.tab === 'appearance') box.innerHTML = renderAppearance()
@@ -629,8 +491,7 @@
 
   async function switchTab(tab) {
     state.tab = tab
-    if (tab === 'overview') await loadStatus()
-    else if (tab === 'models') await loadStatus()
+    if (tab === 'config') await loadStatus()
     else if (tab === 'bubbles') {
       try {
         const r = await call('pet_bubble_get', {})
@@ -662,76 +523,18 @@
     const act = t.dataset.act
     const ds = t.dataset
     try {
-      if (act === 'start') { await call('pet_start', {}); toast('桌宠已启动'); await loadStatus(); render() }
-      else if (act === 'stop') { await call('pet_stop', {}); toast('桌宠已停止'); await loadStatus(); render() }
-      else if (act === 'refresh') { await call('pet_refresh', {}); toast('已请求刷新余额'); setTimeout(async () => { await loadStatus(); if (state.tab === 'overview') render() }, 1800) }
-      else if (act === 'open-usage') { await call('pet_open_usage', {}) }
-      else if (act === 'correct') {
-        const account = $('correctAccount').value
-        const amount = $('correctAmount').value.trim()
-        if (!amount) { toast('请填写实际累计金额', true); return }
-        await call('pet_correct', { 账户: account, 金额: amount })
-        toast('已校正今日已用')
-        $('correctAmount').value = ''
-        await loadStatus(); render()
-      }
+      if (act === 'open-usage') { await call('pet_open_usage', {}) }
       else if (act === 'save-ds-key') {
         const key = $('dsKey').value.trim()
-        if (!key) { toast('请输入 API Key', true); return }
+        if (!key) { toast('请输入模型密钥', true); return }
         await call('pet_save_credentials', { 凭据: { DEEPSEEK_API_KEY: key } })
-        await call('pet_refresh', {})
-        toast('已保存 DeepSeek API Key 并刷新')
+        toast('模型密钥已保存，正在刷新余额…')
         $('dsKey').value = ''
-        setTimeout(async () => { await loadStatus(); render() }, 1500)
-      }
-      else if (act === 'model-add') { await openModelModal(null) }
-      else if (act === 'model-edit') {
-        const m = modelList().find((x) => x.id === ds.id)
-        if (m) await openModelModal(m)
-      }
-      else if (act === 'model-delete') {
-        if (!confirm('确定删除该模型？')) return
-        await call('pet_model_delete', { id: ds.id })
-        toast('已删除模型')
+        await call('pet_refresh', {})
         await loadStatus(); render()
+        setTimeout(async () => { await loadStatus(); if (state.tab === 'config') render() }, 1500)
+        setTimeout(async () => { await loadStatus(); if (state.tab === 'config') render() }, 4000)
       }
-      else if (act === 'model-test') {
-        toast('正在测试连通性…')
-        const r = await call('pet_model_test', { id: ds.id }, { timeout: 30000 })
-        const res = r.结果 || {}
-        if (res.成功) toast('测试成功：' + (res.余额文 !== undefined && res.余额文 !== '' ? '余额 ' + res.余额文 : (res.信息 || '连通正常')))
-        else toast('测试失败：' + (res.错误 || res.信息 || '未知错误'), true)
-      }
-      else if (act === 'model-save') {
-        const model = {
-          id: ds.id || '',
-          名称: $('mName').value.trim(),
-          启用: $('mEnabled').checked,
-          凭据名: $('mCred').value.trim(),
-          币种: $('mCur').value.trim() || 'CNY',
-          接口地址: $('mUrl').value.trim(),
-          请求头: $('mHeaders').value.trim() || '{}',
-          余额路径: $('mPath').value.trim(),
-          余额减数路径: $('mSub').value.trim(),
-          余额乘数: $('mScale').value.trim() || '1',
-          探活地址: $('mProbe').value.trim(),
-          预警开启: $('mAlert').checked,
-          预警阈值: $('mAlertVal').value.trim() || '5',
-          预算开启: $('mBudget').checked,
-          预算金额: $('mBudgetVal').value.trim() || '10',
-          额度总量: $('mQuotaTotal').value.trim(),
-          额度已用: $('mQuotaUsed').value.trim(),
-          额度重置: $('mQuotaReset').value
-        }
-        const key = $('mKey').value.trim()
-        if (!model.名称) { toast('请填写模型名称', true); return }
-        if (key && model.凭据名) await call('pet_save_credentials', { 凭据: { [model.凭据名]: key } })
-        await call('pet_model_save', { 模型: model })
-        closeModal()
-        toast('模型已保存')
-        await loadStatus(); render()
-      }
-      else if (act === 'modal-close') { closeModal() }
       else if (act === 'bubble-reload') { await switchTab('bubbles'); toast('已重新加载泡泡配置') }
       else if (act === 'bubble-save') {
         const patch = {}
@@ -1019,19 +822,5 @@
 
   // 初始加载
   await loadStatus()
-  await switchTab('overview')
-
-  // 概览自动刷新
-  setInterval(async () => {
-    if (state.tab === 'overview' && !document.hidden) {
-      await loadStatus(true)
-      if (state.tab === 'overview') {
-        const box = $('body')
-        const pos = box.scrollTop
-        box.innerHTML = renderOverview()
-        bindRendered()
-        box.scrollTop = pos
-      }
-    }
-  }, 8000)
+  await switchTab('config')
 })();
