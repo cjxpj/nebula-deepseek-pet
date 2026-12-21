@@ -67,7 +67,8 @@
     const acc = accountList()[0]
     const bal = acc ? (acc.余额微 >= 0 ? '¥' + esc(acc.余额文 || toYuan(acc.余额微)) : '—') : '—'
     const refresh = acc && acc.最近刷新 ? new Date(acc.最近刷新 * 1000).toLocaleString() : '尚未刷新'
-    const err = acc && acc.最近错误 ? `<div class="pet-hint" style="color:var(--nb-danger)">最近错误：${esc(acc.最近错误)}</div>` : ''
+    const errText = acc && acc.最近错误 ? String(acc.最近错误) : ''
+    const err = errText && errText !== '未配置 API 密钥' ? `<div class="pet-hint" style="color:var(--nb-danger)">最近错误：${esc(errText)}</div>` : ''
     return `<div class="pet-config-wrap">
       <div class="pet-config-card">
         <h3>模型密钥 ${hasKey ? badge('已配置', 'ok') : badge('未配置', 'err')}</h3>
