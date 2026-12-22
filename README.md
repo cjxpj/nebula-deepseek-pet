@@ -2,7 +2,7 @@
 
 住在桌面上的 DeepSeek 小鲸鱼：透明、置顶、可拖拽吸附，帮你盯着 DeepSeek 账户余额与今日已用，支持峰谷时段、点击泡泡、按压 Q 弹、音效、余额预警、今日预算、用量记录窗口、自定义泡泡与多厂商余额/额度配置。
 
-- 版本：1.0.20
+- 版本：1.0.21
 - 地址：`github.com/cjxpj/nebula-deepseek-pet`
 - 资源素材：角色图、泡泡图与音效来自 `dsh-whale-widget`（`MeteorNOX/DeepSeek-Balance-Whale-Widget`）原项目 `assets/`
 
