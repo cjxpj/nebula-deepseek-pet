@@ -3770,7 +3770,7 @@ xz有:$JSON存在 %xz组% %xz名%$
 如果:%xz有%!=true
     返回
 如果尾
-xz组:$JSON键删 %xz组% %xz名%$
+xz组:$JSON删 %xz组% %xz名%$
 xz配.组:%xz组%
 $写JSON "%根路径%/音效.json" %xz配%$
 xz补:@{
