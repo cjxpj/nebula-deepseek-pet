@@ -1,6 +1,6 @@
 {
   "title": "DeepSeek记账",
-  "icon": "Star",
+  "icon": "Wallet",
   "group": "设置",
   "order": 60,
   "page": "index.html"
