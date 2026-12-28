@@ -214,8 +214,7 @@ ml长出:$JSON长度 %ml列%$
 bs存:$存在文件 "%根路径%/泡泡.json"$
 如果:%bs存%==true
     bs现:$读取JSON "%根路径%/泡泡.json" "{}"$
-    bs有首:$JSON存在 %bs现% 首次$
-    如果:%bs有首%==true
+    如果:首次 in %bs现%
         %bs现%
         返回
     如果尾

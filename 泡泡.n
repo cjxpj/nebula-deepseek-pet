@@ -37,8 +37,7 @@ kz新.峰谷:%kz峰%
 // 主账户：从快照取内置 DeepSeek 账户摘要。
 [函数]主账户 快照
 za账:$取字段 %快照% 账户 @{}$
-za有:$JSON存在 %za账% deepseek$
-如果:%za有%!=true
+如果:!(deepseek in %za账%)
     za空:@{}
     %za空%
     返回
@@ -245,40 +244,32 @@ jm模板:
     jm原:$取文 %jm选% text %空串%$
     jm文:$替换占位 %jm原% %表%$
     // 随机语句行级样式覆盖（size / bold / italic / ul / color / rgb）
-    jm选粗:$JSON存在 %jm选% bold$
-    如果:%jm选粗%==true
+    如果:bold in %jm选%
         jm出.bold:$取开 %jm选% bold false$
     否则
-        jm模粗:$JSON存在 %模块% bold$
-        如果:%jm模粗%!=true
+        如果:!(bold in %模块%)
             jm出.bold:true
         如果尾
     如果尾
-    jm选号:$JSON存在 %jm选% size$
-    如果:%jm选号%==true
+    如果:size in %jm选%
         jm出.size:$取数 %jm选% size %jm字号%$
     如果尾
-    jm选斜:$JSON存在 %jm选% italic$
-    如果:%jm选斜%==true
+    如果:italic in %jm选%
         jm出.italic:$取开 %jm选% italic false$
     如果尾
-    jm选划:$JSON存在 %jm选% ul$
-    如果:%jm选划%==true
+    如果:ul in %jm选%
         jm出.underline:$取开 %jm选% ul false$
     如果尾
-    jm选划2:$JSON存在 %jm选% underline$
-    如果:%jm选划2%==true
+    如果:underline in %jm选%
         jm出.underline:$取开 %jm选% underline false$
     如果尾
-    jm选色:$JSON存在 %jm选% color$
-    如果:%jm选色%==true
+    如果:color in %jm选%
         jm选色值:$取文 %jm选% color ""$
         如果:%jm选色值%!=
             jm出.color:%jm选色值%
         如果尾
     如果尾
-    jm选方:$JSON存在 %jm选% rgb$
-    如果:%jm选方%==true
+    如果:rgb in %jm选%
         jm选方值:$取文 %jm选% rgb ""$
         如果:%jm选方值%!=
             jm出.scheme:%jm选方值%
@@ -356,8 +347,7 @@ pp出:@{
 pp行出:[]
 pp源码行:$取字段 %泡泡对象% rows []$
 // 加权并列选项（参考 choice）：每次弹出按权重抽一个选项渲染
-pp选有:$JSON存在 %泡泡对象% options$
-如果:%pp选有%==true
+如果:options in %泡泡对象%
     pp选项:$加权抽取 %泡泡对象.options% "%编号%:选项" weight$
     pp源码行:$JSON解析 %pp选项% rows$
 如果尾
@@ -378,15 +368,14 @@ pp出.rows:%pp行出%
 %pp出%
 
 // 弹出泡泡：解析并展示一个泡泡，设置自动关闭秒数（0 表示一直显示）。
-[公开函数]弹出泡泡 泡泡对象 类型 秒 额外
+[公开函数]弹出泡泡 泡泡对象 类型 秒=整数? 额外
 pk快:$取快照$
 pk峰:$峰谷信息$
 pk快.峰谷:%pk峰%
 pk基:$现在秒$
 pk编:%pk基%:%毫秒时间戳%
 pk秒数:15
-pk合:$匹配整数 %秒%$
-如果:%pk合%==true&&%秒%>=0
+如果:%秒%!=&&%秒%>=0
     pk秒数:[%秒%+0]
 如果尾
 pk配:$载入配置$
